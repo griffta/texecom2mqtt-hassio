@@ -180,6 +180,9 @@ test("discovery adds a tamper sensor per zone and leaves the zone sensor unchang
   assert.equal(tamperCfg.state_topic, "texecom2mqtt/zone/hall_pir");
   assert.equal(tamperCfg.availability_topic, "texecom2mqtt/status");
   assert.deepEqual(tamperCfg.device, zoneCfg.device);
+  // Home Assistant discards an attribute named "state"
+  assert.match(tamperCfg.json_attributes_template, /'zone_state': value_json\.get\('state'\)/);
+  assert.doesNotMatch(tamperCfg.json_attributes_template, /'state':/);
 });
 
 test("discovery removes configs of deleted zones, including their tamper sensors", async () => {

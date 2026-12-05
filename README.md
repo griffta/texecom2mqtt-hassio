@@ -2,7 +2,7 @@
 
 > This is a fork of [djo1338/texecom2mqtt-hassio](https://github.com/djo1338/texecom2mqtt-hassio) (itself a fork of [dchesterton/texecom2mqtt-hassio](https://github.com/dchesterton/texecom2mqtt-hassio)) that also publishes each zone's tamper and short state and its flags. Everything from djo1338's fork below still applies.
 
-## Zone tamper (1.3.1-nojo.2-tamper.1)
+## Zone tamper (1.3.1-nojo.2-tamper.2)
 
 Upstream reads each zone's full state from the panel (secure, active, tamper or short, plus six flags) but only publishes `status: 1` for active and `0` for everything else, so a zone in tamper looks the same as a secure one in Home Assistant.
 
@@ -17,7 +17,7 @@ Upstream reads each zone's full state from the panel (secure, active, tamper or 
 
 - **A change of flags alone** (for example `alarmed` set while the state stays tamper) is published and logged as `<zone> flags: alarmed`. Upstream ignored any zone event whose state had not changed.
 - **The full re-read on every (re)connect** keeps the flags too, so a tamper that started while the app was disconnected is published as soon as it reconnects.
-- **Home Assistant discovery** adds a `<zone> tamper` binary sensor for every zone (unique ID `<prefix>.zone_tamper.<zone>`, device class `tamper`, diagnostic). It is on when the zone is in tamper or short, unknown when the message has no `state`, and carries `state` and the flags as attributes. The existing zone sensors are not changed.
+- **Home Assistant discovery** adds a `<zone> tamper` binary sensor for every zone (unique ID `<prefix>.zone_tamper.<zone>`, device class `tamper`, diagnostic). It is on when the zone is in tamper or short, unknown when the message has no `state`, and carries `zone_state` and the flags as attributes. The existing zone sensors are not changed.
 - **Removing a zone** removes its tamper sensor too. Going back to an upstream build removes all the tamper sensors, because upstream deletes any discovery config under its node that is not a zone.
 
 ### Install as a Home Assistant add-on

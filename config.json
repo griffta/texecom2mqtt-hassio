@@ -1,6 +1,6 @@
 {
   "name": "texecom2mqtt (tamper)",
-  "version": "1.3.1-nojo.2-tamper.1",
+  "version": "1.3.1-nojo.2-tamper.2",
   "slug": "texecom2mqtt",
   "description": "texecom2mqtt 1.3.1 with djo1338's alarm fixes, plus zone tamper, short and flags published to MQTT and Home Assistant",
   "url": "https://github.com/griffta/texecom2mqtt-hassio",

@@ -44684,7 +44684,7 @@ var zoneTamper = (prefix, mqtt, zone2) => {
       entity_category: "diagnostic",
       unique_id: id(mqtt.getPrefix(), "zone_tamper", zone2.slug),
       json_attributes_topic: topic,
-      json_attributes_template: "{{ {'zone_number': value_json.get('number'), 'state': value_json.get('state'), 'fault': value_json.get('fault'), 'failed_test': value_json.get('failed_test'), 'alarmed': value_json.get('alarmed'), 'bypassed': value_json.get('bypassed'), 'auto_bypassed': value_json.get('auto_bypassed'), 'masked': value_json.get('masked')} | tojson }}"
+      json_attributes_template: "{{ {'zone_number': value_json.get('number'), 'zone_state': value_json.get('state'), 'fault': value_json.get('fault'), 'failed_test': value_json.get('failed_test'), 'alarmed': value_json.get('alarmed'), 'bypassed': value_json.get('bypassed'), 'auto_bypassed': value_json.get('auto_bypassed'), 'masked': value_json.get('masked')} | tojson }}"
     }
   ];
 };

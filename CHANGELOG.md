@@ -1,3 +1,9 @@
+## 1.3.1-nojo.2-tamper.2 (2026-12-05)
+
+### Bug Fixes
+
+* the tamper sensor's state attribute is now `zone_state`; Home Assistant discarded the attribute named `state`, so tamper and short could not be told apart
+
 ## 1.3.1-nojo.2-tamper.1 (2026-12-05)
 
 Fork of 1.3.1-nojo.2: https://github.com/griffta/texecom2mqtt-hassio
