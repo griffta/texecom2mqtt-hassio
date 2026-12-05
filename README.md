@@ -1,6 +1,37 @@
-# texecom2mqtt (fork)
+# texecom2mqtt (fork with zone tamper)
 
-> This is a fork of [dchesterton/texecom2mqtt-hassio](https://github.com/dchesterton/texecom2mqtt-hassio) that fixes Home Assistant staying « triggered » after an alarm, and a disarm sent from Home Assistant during an alarm being lost. Image: `ghcr.io/djo1338/texecom2mqtt:1.3.1-nojo.2`. See [About this fork](#about-this-fork); the original documentation follows it, unchanged.
+> This is a fork of [djo1338/texecom2mqtt-hassio](https://github.com/djo1338/texecom2mqtt-hassio) (itself a fork of [dchesterton/texecom2mqtt-hassio](https://github.com/dchesterton/texecom2mqtt-hassio)) that also publishes each zone's tamper and short state and its flags. Everything from djo1338's fork below still applies.
+
+## Zone tamper (1.3.1-nojo.2-tamper.1)
+
+Upstream reads each zone's full state from the panel (secure, active, tamper or short, plus six flags) but only publishes `status: 1` for active and `0` for everything else, so a zone in tamper looks the same as a secure one in Home Assistant.
+
+### Changes
+
+- **Zone messages** (`texecom2mqtt/zone/<zone>`) gain these fields. `status` is unchanged.
+
+  | Field | Values |
+  |---|---|
+  | `state` | `secure`, `active`, `tamper`, `short` |
+  | `fault`, `failed_test`, `alarmed`, `bypassed`, `auto_bypassed`, `masked` | `true` / `false` |
+
+- **A change of flags alone** (for example `alarmed` set while the state stays tamper) is published and logged as `<zone> flags: alarmed`. Upstream ignored any zone event whose state had not changed.
+- **The full re-read on every (re)connect** keeps the flags too, so a tamper that started while the app was disconnected is published as soon as it reconnects.
+- **Home Assistant discovery** adds a `<zone> tamper` binary sensor for every zone (unique ID `<prefix>.zone_tamper.<zone>`, device class `tamper`, diagnostic). It is on when the zone is in tamper or short, unknown when the message has no `state`, and carries `state` and the flags as attributes. The existing zone sensors are not changed.
+- **Removing a zone** removes its tamper sensor too. Going back to an upstream build removes all the tamper sensors, because upstream deletes any discovery config under its node that is not a zone.
+
+### Install as a Home Assistant add-on
+
+Add `https://github.com/griffta/texecom2mqtt-hassio` as an add-on repository and install **texecom2mqtt (tamper)**. It is built on the Home Assistant host from the `Dockerfile`, so the first install takes a few minutes. Only one copy can be connected to the panel at a time: stop any other texecom2mqtt add-on before starting this one.
+
+### Tests
+
+`node --test "test/*.test.mjs"` runs both test files against the bundle with a fake panel and a fake MQTT client (no network). `test/zone-tamper.test.mjs` covers the tamper changes.
+
+
+## djo1338's fork
+
+> djo1338's fork of [dchesterton/texecom2mqtt-hassio](https://github.com/dchesterton/texecom2mqtt-hassio) fixes Home Assistant staying « triggered » after an alarm, and a disarm sent from Home Assistant during an alarm being lost. Image: `ghcr.io/djo1338/texecom2mqtt:1.3.1-nojo.2`. See [About this fork](#about-this-fork); the original documentation follows it, unchanged.
 
 ## About this fork
 

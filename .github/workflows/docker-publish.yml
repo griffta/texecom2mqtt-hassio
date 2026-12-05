@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 env:
-  IMAGE: ghcr.io/djo1338/texecom2mqtt
+  IMAGE: ghcr.io/griffta/texecom2mqtt
 
 jobs:
   test:

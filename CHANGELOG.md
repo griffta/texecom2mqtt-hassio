@@ -1,3 +1,14 @@
+## 1.3.1-nojo.2-tamper.1 (2026-12-05)
+
+Fork of 1.3.1-nojo.2: https://github.com/griffta/texecom2mqtt-hassio
+
+### Features
+
+* zone messages carry the panel's real zone state (`state`: secure, active, tamper or short) and its flags (`fault`, `failed_test`, `alarmed`, `bypassed`, `auto_bypassed`, `masked`); `status` is unchanged (1 only when active), so existing zone sensors behave as before
+* a change of flags alone (state unchanged) is now published and logged; upstream ignored it
+* Home Assistant discovery adds a `<zone> tamper` binary sensor per zone (device class tamper, diagnostic), on when the zone is in tamper or short, with the state and flags as attributes; it is removed with its zone
+* the add-on is built on the Home Assistant host from the Dockerfile (no prebuilt image)
+
 ## 1.3.1-nojo.2 (2026-11-20)
 
 ### Bug Fixes

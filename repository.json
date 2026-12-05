@@ -1,5 +1,5 @@
 {
-    "name": "texecom2mqtt Home Assistant Add-on (djo1338 fork)",
-    "url": "https://github.com/djo1338/texecom2mqtt-hassio",
-    "maintainer": "djo1338"
+    "name": "texecom2mqtt Home Assistant Add-on (griffta fork, tamper)",
+    "url": "https://github.com/griffta/texecom2mqtt-hassio",
+    "maintainer": "griffta"
 }

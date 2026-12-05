@@ -44542,7 +44542,8 @@ function listen(config, mqtt, panel) {
   panel.on("load_data", () => init2(config, mqtt, panel));
 }
 function zoneExists(zones, slug) {
-  return zones.find((zone2) => slug === zone2.slug) !== void 0;
+  const base = slug !== void 0 && slug.endsWith(TAMPER_SUFFIX) ? slug.slice(0, -TAMPER_SUFFIX.length) : slug;
+  return zones.find((zone2) => slug === zone2.slug || base === zone2.slug) !== void 0;
 }
 function areaExists(areas, slug) {
   return areas.find((area2) => slug === area2.slug) !== void 0;
@@ -44566,6 +44567,7 @@ var init2 = async (config, mqtt, panel) => {
   await Promise.all([
     ...areas.map((a) => publish(...area(config.prefix, mqtt, a))),
     ...zones.map((z) => publish(...zone(config.prefix, mqtt, z))),
+    ...zones.map((z) => publish(...zoneTamper(config.prefix, mqtt, z))),
     ...[...areasToDelete, ...zonesToDelete].map(
       (topic) => mqtt.delete(topic)
     )
@@ -44667,6 +44669,25 @@ var zone = (prefix, mqtt, zone2) => {
     }
   ];
 };
+var TAMPER_SUFFIX = "_tamper";
+var zoneTamper = (prefix, mqtt, zone2) => {
+  const topic = mqtt.topics.zone(zone2);
+  return [
+    `${zoneBase(prefix, mqtt.getPrefix())}/${zone2.slug}${TAMPER_SUFFIX}/config`,
+    {
+      name: `${zone2.name} tamper`,
+      state_topic: topic,
+      payload_on: "1",
+      payload_off: "0",
+      value_template: "{{ 'None' if value_json.get('state') is none else (1 if value_json.state in ['tamper', 'short'] else 0) }}",
+      device_class: "tamper",
+      entity_category: "diagnostic",
+      unique_id: id(mqtt.getPrefix(), "zone_tamper", zone2.slug),
+      json_attributes_topic: topic,
+      json_attributes_template: "{{ {'zone_number': value_json.get('number'), 'state': value_json.get('state'), 'fault': value_json.get('fault'), 'failed_test': value_json.get('failed_test'), 'alarmed': value_json.get('alarmed'), 'bypassed': value_json.get('bypassed'), 'auto_bypassed': value_json.get('auto_bypassed'), 'masked': value_json.get('masked')} | tojson }}"
+    }
+  ];
+};
 
 // src/panel.ts
 var import_events3 = require("events");
@@ -44687,11 +44708,27 @@ var AreaStateDescriptions = {
   [4 /* PartArmed */]: "Part Armed"
 };
 var areaStatus = (area2) => area2.status === 4 /* PartArmed */ ? `${AreaStateDescriptions[area2.status]} ${area2.partArm}` : AreaStateDescriptions[area2.status];
+var zoneFlags = (bitmap) => ({
+  fault: !!bitmap.zoneFault,
+  failed_test: !!bitmap.failedTest,
+  alarmed: !!bitmap.alarmed,
+  bypassed: !!bitmap.manualBypassed,
+  auto_bypassed: !!bitmap.autoBypassed,
+  masked: !!bitmap.zoneMasked
+});
+var sameZoneFlags = (a, b) => a !== void 0 && b !== void 0 && Object.keys(b).every((key) => a[key] === b[key]);
+var activeZoneFlags = (flags) => Object.keys(flags).filter((key) => flags[key]).join(", ") || "none";
 var ZoneStateDescriptions = {
   [0 /* Secure */]: "Secure",
   [1 /* Active */]: "Active",
   [2 /* Tampered */]: "Tampered",
   [3 /* Short */]: "Short"
+};
+var ZoneStateNames = {
+  [0 /* Secure */]: "secure",
+  [1 /* Active */]: "active",
+  [2 /* Tampered */]: "tamper",
+  [3 /* Short */]: "short"
 };
 var ZoneTypeDescriptions = {
   [0 /* NotUsed */]: "Not used",
@@ -45793,12 +45830,24 @@ var Panel = class extends import_events3.EventEmitter {
       return;
     }
     const zone2 = this.getZone(event.zoneNumber);
-    if (!zone2 || zone2.status === event.zoneState) {
+    if (!zone2) {
+      return;
+    }
+    const flags = zoneFlags(event);
+    const stateChanged = zone2.status !== event.zoneState;
+    const flagsChanged = !sameZoneFlags(zone2.flags, flags);
+    if (!stateChanged && !flagsChanged) {
       return;
     }
     zone2.status = event.zoneState;
-    const description = ZoneStateDescriptions[zone2.status];
-    this.log.info(`${zone2.name} status changed to ${description}`);
+    zone2.flags = flags;
+    if (stateChanged) {
+      const description = ZoneStateDescriptions[zone2.status];
+      this.log.info(`${zone2.name} status changed to ${description}`);
+    }
+    if (flagsChanged) {
+      this.log.info(`${zone2.name} flags: ${activeZoneFlags(flags)}`);
+    }
     this.emit("zone_update", zone2);
   };
   handleLogEvent = async (event) => {
@@ -46001,6 +46050,7 @@ var Panel = class extends import_events3.EventEmitter {
         const zone2 = this.getZone(startZone + j);
         if (zone2) {
           zone2.status = bitmap.zoneState;
+          zone2.flags = zoneFlags(bitmap);
         }
       }
     }
@@ -46618,7 +46668,9 @@ var MQTT = class extends import_events4.EventEmitter {
       number: zone2.number,
       areas: zone2.areas,
       status: zone2.status === 1 /* Active */ ? 1 : 0,
-      type: ZoneTypeDescriptions[zone2.type]
+      type: ZoneTypeDescriptions[zone2.type],
+      state: ZoneStateNames[zone2.status] ?? "unknown",
+      ...zone2.flags ?? zoneFlags({})
     });
   };
   publishPanelStatus = async () => {
