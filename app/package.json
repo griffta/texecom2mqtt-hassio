@@ -1,6 +1,6 @@
 {
   "name": "texecom2mqtt",
-  "version": "1.3.1-nojo.2-tamper.2",
+  "version": "1.3.1.3",
   "description": "Application to expose Texecom API via MQTT",
   "author": "Daniel Chesterton",
   "license": "MIT",

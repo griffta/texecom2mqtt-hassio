@@ -1,3 +1,9 @@
+## 1.3.1.3 (2026-12-05)
+
+### Bug Fixes
+
+* version numbers are now `1.3.1.N`, which Home Assistant can order, so updates are offered; no change to behaviour from 1.3.1-nojo.2-tamper.2
+
 ## 1.3.1-nojo.2-tamper.2 (2026-12-05)
 
 ### Bug Fixes

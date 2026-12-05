@@ -2,7 +2,9 @@
 
 > This is a fork of [djo1338/texecom2mqtt-hassio](https://github.com/djo1338/texecom2mqtt-hassio) (itself a fork of [dchesterton/texecom2mqtt-hassio](https://github.com/dchesterton/texecom2mqtt-hassio)) that also publishes each zone's tamper and short state and its flags. Everything from djo1338's fork below still applies.
 
-## Zone tamper (1.3.1-nojo.2-tamper.2)
+## Zone tamper (1.3.1.3)
+
+Versions of this fork are `1.3.1.N`, counting up. Home Assistant could not order the earlier `1.3.1-nojo.2-tamper.N` names, so it did not offer updates between them.
 
 Upstream reads each zone's full state from the panel (secure, active, tamper or short, plus six flags) but only publishes `status: 1` for active and `0` for everything else, so a zone in tamper looks the same as a secure one in Home Assistant.
 
